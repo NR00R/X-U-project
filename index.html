@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src https://api.github.com https://raw.githubusercontent.com https://graph.instagram.com https://graph.facebook.com https://graph.threads.net; base-uri 'none'; form-action 'none'">
+<title>格映 · 輪播工作室 v0.4.0</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f1;color:#172e2a;font:16px/1.6 system-ui,sans-serif;--green:#076653;--line:#dbe3df}main,footer div{width:min(94%,930px);margin:auto}main{padding:24px 0 140px}header,.row,summary{display:flex;align-items:center;justify-content:space-between;gap:10px}header{margin-bottom:22px}h1,h2,p{margin:0}h1{font-size:24px;letter-spacing:1px}h2,summary{font-size:17px;font-weight:700}small,p,label{font-size:14px;color:#526862}b{color:var(--green)}i{display:inline-grid;grid-template-columns:repeat(2,14px);gap:3px;vertical-align:middle;margin-right:10px;transform:rotate(-8deg)}i span{height:14px;background:var(--green);border-radius:4px}i span:last-child{background:#e98c50;transform:translate(2px,2px)}
+section,details{padding:20px;border:1px solid var(--line);background:white;border-radius:21px;margin-bottom:16px;box-shadow:0 5px 20px #18362e04}summary{cursor:pointer;min-height:36px}summary:after{content:'＋'}details[open] summary:after{content:'－'}summary small{margin-left:auto}button,input,textarea{font:inherit;border-radius:12px;min-height:46px;border:1px solid var(--line);padding:10px 13px;background:white;color:inherit;min-width:0}button{background:#e8f3ed;color:var(--green);font-size:15px;font-weight:650;cursor:pointer;border-color:transparent}button:active{transform:scale(.98)}button:disabled{opacity:.55;cursor:wait}input,textarea{width:100%;display:block;margin-top:5px}textarea{resize:vertical;min-height:160px}label{display:block;margin-top:12px}.fields,.layout{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.layout{grid-template-columns:1.12fr 1fr}.row>*{flex:1}.pass{display:flex;gap:5px;align-items:end}.pass button{flex:none}.warn{background:#fff4e7;color:#84451d;padding:12px;border-radius:12px;margin-top:12px}p,.row{margin-top:12px}.on,#go{background:var(--green);color:white}
+#pick{margin-top:15px;display:grid;place-content:center;position:relative;width:100%;aspect-ratio:1;border:2px dashed #a8c9bc;background:linear-gradient(135deg,#e1f3e8,#f7f9ed);overflow:hidden;border-radius:16px}#pick strong{font-size:38px;font-weight:400}#pick.ready{padding:0;border:0}canvas,#grid{position:absolute;inset:0;width:100%;height:100%}#grid{display:grid;gap:2px;background:transparent}#grid span{box-shadow:0 0 0 1px white;text-align:left;padding:6px}em{display:inline-block;background:#112824bf;color:white;font:12px system-ui;padding:4px 8px;border-radius:8px}#log{height:185px;background:#142f2a;color:#cef3df;border-radius:14px;padding:14px;overflow:auto;font:13px/1.7 monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 0}footer{position:fixed;bottom:0;width:100%;background:#fffe;backdrop-filter:blur(16px);padding:12px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}footer div{display:flex;align-items:center;gap:12px}#go{flex:1;font-size:17px;min-height:54px}progress{width:100%;accent-color:var(--green);height:9px}#clear{background:white}input[type=checkbox]{width:21px;min-height:21px;display:inline;vertical-align:middle;accent-color:var(--green)}[hidden]{display:none!important}:focus-visible{outline:3px solid #e99855}html{scroll-padding-bottom:120px}
+@media(max-width:700px){.layout,.fields{display:block}section,details{padding:15px}main,footer div{width:92%}h1{font-size:21px}header small{display:none}main{padding-top:15px}textarea{min-height:128px}summary small{font-size:12px}}
+
+select{font:inherit;border:1px solid var(--line);border-radius:12px;background:#fff;color:inherit;width:100%;min-height:46px;padding:8px;margin-top:5px}
+#projectSave{font-size:13px;min-height:42px;padding:7px 11px;background:transparent;border:1px solid var(--line);white-space:normal}
+.projectbar{display:flex;justify-content:space-between;align-items:center;margin:-8px 0 16px;gap:12px}.projectbar small{font-variant-numeric:tabular-nums}
+.captionbox{border:1px solid var(--line);padding:12px;border-radius:15px;margin-top:12px;background:#f8faf7}
+.captionbox summary{font-size:14px}.captionbox label{margin-top:8px}.captionbox textarea{min-height:76px}.captionbox details{box-shadow:none;padding:10px;margin:10px 0 0;border-radius:12px}
+#prefix,#ending{min-height:86px}#previewText{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border-radius:10px;padding:12px;border:1px solid var(--line);font-size:14px;margin:8px 0;min-height:46px}
+#metaStatus,#projectStatus,#captionStatus{overflow-wrap:anywhere}.checkgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}.checkgrid label{margin:4px 0;display:flex;align-items:center;gap:7px}.checkgrid input{flex:none;margin:0}
+.switchline{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:650;color:#172e2a}.switchline input{appearance:none;width:44px;height:26px;min-height:26px;border:0;display:block;border-radius:20px;padding:0;background:#9aa9a5;position:relative;flex:none;margin:0}.switchline input:before{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:white}.switchline input:checked{background:var(--green)}.switchline input:checked:before{left:21px}
+#captionStatus:empty{display:none}.warningText{color:#84451d}#metaFields[hidden]{display:none}#refreshPrefix{width:100%;margin-top:8px}
+@media(max-width:700px){.rulegrid{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}}
+#pick.dragging{outline:3px solid var(--green);outline-offset:4px;background:#d4eadf}#pick.dragging:after{content:"放開以上傳圖片";position:absolute;inset:0;display:grid;place-items:center;background:#e5f3e8d9;color:var(--green);font-weight:700;z-index:2}
+#originalInfo{padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:12px;background:#f8faf7;overflow-wrap:anywhere}#originalName{display:block;color:#172e2a;font-size:15px}#originalInfo dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0 0;font-size:14px}#originalInfo dd{margin:0}#originalInfo dt{color:#526862}#downloadStatus{overflow-wrap:anywhere}#downloadStatus:empty{display:none}
+#pick.ready.alpha{background-color:#fff;background-image:conic-gradient(#dce3e0 25%,#fff 0 50%,#dce3e0 0 75%,#fff 0);background-size:20px 20px}
+</style>
+<main>
+<header><h1><i><span></span><span></span><span></span><span></span></i>格映 <small>輪播工作室</small></h1><button id="clear">清除本頁資料</button></header>
+<div class="projectbar"><small>v0.4.0 <span id="projectStatus" role="status"></span></small><button id="projectSave">專案另存新檔（不含金鑰）</button></div>
+<details id="settings"><summary>01　帳號與金鑰 <small id="state">尚未設定</small></summary>
+<div class="row"><button id="load">匯入設定檔</button><button id="save">匯出設定檔</button></div>
+<input hidden type="file" id="json" accept=".json,application/json">
+<p class="warn">匯出的 ig_threads_config.json 含明文 Token。請存入私人資料夾，切勿上傳到 GitHub 或公開分享。本頁不持久儲存設定。</p>
+<div class="fields" id="fields"></div>
+<p>GitHub 請使用已初始化、可直接寫入預設分支的獨立公開倉庫。細粒度 PAT 僅授權該倉庫 Contents 讀寫。請勿使用網站原始碼倉庫。</p>
+<label for="igMode">Instagram 登入類型</label>
+<select id="igMode"><option value="unified">Unified Login（新建 Meta App）</option><option value="legacy">Instagram Login（舊 App）</option></select>
+<p>IG 限專業帳號。新 Unified Login 需 instagram_basic、instagram_content_publish；舊 Instagram Login 需 instagram_business_basic、instagram_business_content_publish。Threads 需 threads_basic、threads_content_publish。</p>
+<button id="findIds" style="width:100%;margin-top:12px">從 Token 取得 IG／Threads User ID（唯讀）</button>
+<p>只需填好對應平台的 Token，即可查詢 ID；不必先填 GitHub 設定。</p>
+<button id="check" style="width:100%;margin-top:14px">檢查帳號與連線（唯讀）</button>
+<p id="feedback" role="status"></p></details>
+<div class="layout"><section><h2>02　分割圖片</h2>
+<div class="row"><button class="on" id="two" aria-pressed="true">2 × 2　四張</button><button id="three" aria-pressed="false">3 × 3　九張</button></div>
+<label class="switchline"><input type="checkbox" id="nativeResolution" role="switch" checked>按原圖解析度切分</label>
+<small>開啟保留原始像素；關閉固定為每張 1080 × 1080 px。</small>
+<input type="file" id="photo" accept="image/*" hidden>
+<button id="pick" aria-label="選擇或更換原圖"><strong>＋</strong>選擇或拖放一張圖片<small>在本機裁切與預覽</small><canvas hidden width="900" height="900"></canvas><span id="grid"></span></button>
+<div id="originalInfo" hidden><small>原圖檔案名稱</small><strong id="originalName"></strong><dl><dt>解析度</dt><dd id="originalDimensions"></dd><dt>檔案大小</dt><dd id="originalSize"></dd></dl></div>
+<p id="info">取中央最大正方形，從左至右、由上往下排列。</p>
+<button id="download" hidden style="margin-top:10px;width:100%">下載全部切圖</button>
+
+<p id="downloadStatus" role="status" aria-live="polite"></p>
+<small>本機下載：PNG 原圖保留 PNG 與透明度，其餘輸出 JPG。社群發布：使用 JPEG，透明處填白，並依 API 限制調整品質。</small></section>
+<div><section><header><h2>03　共用文案</h2><small id="count">0 / 500</small></header>
+
+<div class="captionbox">
+<label class="switchline"><input type="checkbox" id="autoPrefix" checked role="switch">選圖自動帶入開頭</label>
+<div id="metaFields">
+<div class="checkgrid">
+<label><input type="checkbox" id="useFilename" checked>檔案標題</label>
+<label><input type="checkbox" id="useTitle">內嵌標題</label>
+<label><input type="checkbox" id="useDecimal">十進位座標</label>
+<label><input type="checkbox" id="useDms">度分秒座標</label>
+<label><input type="checkbox" id="useNote">備註／描述</label>
+</div>
+<details><summary>檔案標題字串擷取</summary>
+<p>檔名不含副檔名。以關鍵字的第一個字元前方或最後一個字元後方為基準，位移正數向右、負數向左，0 留在基準位置。起點包含、終點不包含，空白關鍵字代表檔名開頭／結尾。</p>
+<label>關鍵字 1（起點）<input id="keyStart" type="text" autocomplete="off"></label>
+<div class="fields rulegrid"><label>基準<select id="sideStart"><option value="before">關鍵字前</option><option value="after">關鍵字後</option></select></label><label>位移字元數<input id="offsetStart" type="number" step="1" min="-10000" max="10000" value="0"></label></div>
+<label>關鍵字 2（終點）<input id="keyEnd" type="text" autocomplete="off"></label>
+<div class="fields rulegrid"><label>基準<select id="sideEnd"><option value="before">關鍵字前</option><option value="after" selected>關鍵字後</option></select></label><label>位移字元數<input id="offsetEnd" type="number" step="1" min="-10000" max="10000" value="0"></label></div>
+<p>例如「旅遊_台中公園_001.jpg」擷取「台中公園」，可設定關鍵字 1「旅遊_」後 0，關鍵字 2「_001」前 0。</p>
+<p id="extractStatus" role="status"></p></details>
+<p id="metaStatus" role="status">尚未選擇圖片。GPS 及備註預設關閉，避免意外公開。</p>
+<button id="refreshPrefix">重新套用原圖資料</button>
+<label for="prefix">本次開頭（可修改，不隨專案保存）</label>
+<textarea id="prefix" autocomplete="off" spellcheck="false" placeholder="選圖後自動帶入"></textarea>
+</div></div>
+<label for="caption">共用文案／預設內文</label>
+<textarea id="caption" autocomplete="off" spellcheck="false" placeholder="寫下想分享的故事… 可換行"></textarea>
+<label for="ending">預設結尾文字</label>
+<textarea id="ending" autocomplete="off" spellcheck="false" placeholder="例如：感謝欣賞！&#10;#台中 #攝影"></textarea>
+<label for="topicMode">Threads 主題標籤</label>
+<select id="topicMode"><option value="auto">自動：使用第一個 #標籤</option><option value="manual">手動指定主題</option><option value="none">不加入主題</option></select>
+<label id="manualTopic" hidden>指定主題（不必加 #）<input id="topicText" type="text" autocomplete="off" placeholder="例如：台中攝影"></label>
+<div class="captionbox"><b>實際發布文案</b><div id="previewText"></div><p id="topicPreview"></p><p id="captionStatus" class="warningText" role="status"></p></div>
+<p>IG 保留 #標籤（最多 5 個）；Threads 只支援一個主題標籤，其餘標籤保留原文字。專案儲存包含內文、結尾、擷取規則及切圖模式。</p>
+<label class="warn"><input type="checkbox" id="agree"> 我確認切圖可公開。GitHub 刪檔後，提交歷史與快取仍可能保留圖片。</label></section>
+<section><header><h2>04　發布進度</h2><small id="phase" role="status">等待操作</small></header>
+<progress value="0" max="1"></progress><pre id="log" role="log">準備就緒。預覽與下載不需要金鑰。</pre>
+<p>執行時請保持螢幕開啟，勿重新整理。中斷可能留下公開圖片。若只有一邊成功，請勿整批重發。</p><button hidden id="retry">只重試清理</button></section></div></div>
+</main>
+<footer><div><b id="total">4 張</b><button id="go">切圖並發布至雙平台</button></div></footer>
+<script type="application/json" id="projectData">{}</script>
+<script>
+const API_CONFIG=Object.freeze({IG_VERSION:'v25.0',UNIFIED_VERSION:'v27.0',UNIFIED_BASE:'https://graph.facebook.com',THREADS_VERSION:'v1.0',IG_BASE:'https://graph.instagram.com',THREADS_BASE:'https://graph.threads.net',GH:'https://api.github.com',RAW:'https://raw.githubusercontent.com'});
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id), C=API_CONFIG, bar=document.querySelector('progress'),canvas=document.querySelector('canvas'),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const labels={owner:'GitHub 帳號',repo:'公開圖床倉庫',githubToken:'GitHub PAT',igId:'Instagram User ID',igToken:'Instagram Token',threadsId:'Threads User ID',threadsToken:'Threads Token'},keys=Object.keys(labels);
+const pristineHTML='<!doctype html>\n'+document.documentElement.outerHTML;
+let metadata=null,originalFile=null;
+let n=2,img=null,busy=false,job=null,urls=[],generation=0,controller=new AbortController();
+function config(){return {...Object.fromEntries(keys.map(k=>[k,$(k).value.trim()])),igMode:$('igMode').value==='legacy'?'legacy':'unified'}}
+function changed(){$('state').textContent=keys.filter(k=>$(k).value.trim()).length+' / 7 已填';$('feedback').textContent='';$('agree').checked=false}
+$('igMode').onchange=changed;
+for(const k of keys){
+ const box=document.createElement('div'),secret=k.endsWith('Token');
+ box.innerHTML='<label for="'+k+'">'+labels[k]+'</label><div class="pass"><input id="'+k+'" type="'+(secret?'password':'text')+'" autocomplete="off" autocapitalize="none" spellcheck="false">'+(secret?'<button>顯示</button>':'')+'</div>';
+ $('fields').append(box);$(k).oninput=changed;
+ if(k.endsWith('Id'))$(k).inputMode='numeric';
+ if(secret)box.querySelector('button').onclick=e=>{const show=$(k).type==='password';$(k).type=show?'text':'password';e.currentTarget.textContent=show?'隱藏':'顯示'}
+}
+function mask(s){for(const k of keys.filter(k=>k.endsWith('Token'))){const t=$(k).value.trim();if(t)s=s.replaceAll(t,'[已遮蔽]').replaceAll(encodeURIComponent(t),'[已遮蔽]')}return s.replace(/(Bearer |access_token=)[^\s"&]+/gi,'$1***')}
+function log(s){const l=$('log');l.textContent+='\n'+new Date().toLocaleTimeString('zh-TW',{hour12:false})+'  '+mask(String(s));l.scrollTop=l.scrollHeight}
+function lock(v){busy=v;document.querySelectorAll('button,input,textarea,select').forEach(e=>e.disabled=v);$('go').textContent=v?'處理中…':job?'檢視本次結果':'切圖並發布至雙平台'}
+function hideSecrets(){for(const k of keys.filter(k=>k.endsWith('Token'))){$(k).type='password';$(k).nextElementSibling.textContent='顯示'}}
+function revoke(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[]}
+function clearAll(){generation++;controller.abort();controller=new AbortController();revoke();job=img=null;document.querySelectorAll('input,textarea').forEach(e=>e.value='');hideSecrets();$('igMode').value='unified';$('log').textContent='已清除本頁資料。';$('phase').textContent='等待操作';bar.value=0;$('retry').hidden=true;changed();metadata=originalFile=null;lock(false);applyProject(initialProject);renderPrefix()}
+$('clear').onclick=()=>{if(confirm('清除本次金鑰、圖片與進度，並還原此 HTML 的文案設定？未清理的遠端檔案仍會保留。'))clearAll()};
+addEventListener('pagehide',clearAll);addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue=''}});
+function read(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=r.onabort=()=>no(Error('讀取失敗'));r.readAsText(f)})}
+$('load').onclick=()=>$('json').click();
+$('json').onchange=async e=>{const f=e.target.files[0],g=generation;e.target.value='';if(!f||busy)return;lock(true);try{
+ if(f.size>65536)throw Error();const o=JSON.parse(await read(f));if(g!==generation)return;
+ if(!o||Object.keys(o).some(k=>!keys.includes(k)&&k!=='igMode')||keys.some(k=>typeof o[k]!=='string'||/[\r\n]/.test(o[k]))||('igMode' in o&&!['legacy','unified'].includes(o.igMode)))throw Error();
+ hideSecrets();keys.forEach(k=>$(k).value=o[k]);$('igMode').value=o.igMode||'legacy';changed();$('feedback').textContent=o.igMode?'已載入設定，尚未連線。':'已載入舊版設定，預設為舊 Instagram Login；使用新金鑰請切換 Unified Login。'
+}catch{$('feedback').textContent='檔案無效。請使用本工具匯出的帳號 JSON（最大 64 KB）。'}finally{lock(false)}};
+function download(blob,name){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;urls.push(u);a.download=name;a.hidden=true;document.body.append(a);a.click();a.remove();setTimeout(()=>{URL.revokeObjectURL(u);urls=urls.filter(x=>x!==u)},60000)}
+$('save').onclick=()=>{if(confirm('下載含明文金鑰的設定檔？請勿放入網站倉庫。'))download(new Blob([JSON.stringify(config(),null,2)],{type:'application/json'}),'ig_threads_config.json')};
+const defaults={grid:2,nativeResolution:true,autoPrefix:true,useFilename:true,useTitle:false,useDecimal:false,useDms:false,useNote:false,keyStart:'',keyEnd:'',sideStart:'before',sideEnd:'after',offsetStart:0,offsetEnd:0,caption:'',ending:'',topicMode:'auto',topicText:''};
+const boolKeys=['nativeResolution','autoPrefix','useFilename','useTitle','useDecimal','useDms','useNote'],textKeys=['keyStart','keyEnd','caption','ending','topicText'],enumKeys={sideStart:['before','after'],sideEnd:['before','after'],topicMode:['auto','manual','none']};
+function cleanProject(raw){
+ const out={...defaults};if(!raw||typeof raw!=='object')return out;
+ for(const k of boolKeys)if(typeof raw[k]==='boolean')out[k]=raw[k];
+ for(const k of textKeys)if(typeof raw[k]==='string')out[k]=raw[k].slice(0,k==='caption'||k==='ending'?20000:1000);
+ for(const [k,values] of Object.entries(enumKeys))if(values.includes(raw[k]))out[k]=raw[k];
+ for(const k of ['offsetStart','offsetEnd'])if(Number.isInteger(raw[k])&&Math.abs(raw[k])<=10000)out[k]=raw[k];
+ if(raw.grid===3)out.grid=3;return out
+}
+let initialProject;try{initialProject=cleanProject(JSON.parse($('projectData').textContent))}catch{initialProject=cleanProject(null)}
+function currentProject(){
+ const raw={grid:n};for(const k of boolKeys)raw[k]=$(k).checked;
+ for(const k of [...textKeys,...Object.keys(enumKeys)])raw[k]=$(k).value;
+ for(const k of ['offsetStart','offsetEnd'])raw[k]=Number($(k).value);
+ return cleanProject(raw)
+}
+function applyProject(p){
+ for(const k of boolKeys)$(k).checked=p[k];
+ for(const k of [...textKeys,...Object.keys(enumKeys),'offsetStart','offsetEnd'])$(k).value=p[k];
+ select(p.grid)
+}
+function projectHTML(p){
+ // Only the original, unmodified markup and explicitly allowed project values are serialized.
+ const json=JSON.stringify(cleanProject(p)).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
+ const pattern=/(<script type="application\/json" id="projectData">)[\s\S]*?(<\/script>)/;
+ if(!pattern.test(pristineHTML))throw Error('找不到專案設定區');
+ return pristineHTML.replace(pattern,(_,start,end)=>start+json+end)
+}
+$('projectSave').onclick=()=>{
+ try{
+ const p=currentProject(),serialized=JSON.stringify(p),secrets=config();
+ for(const k of keys){const v=secrets[k];if(v&&v.length>=8&&serialized.includes(v))throw Error('文案或規則疑似包含帳號金鑰，請先移除。')}
+ if(!confirm('另存為 index.html？將保存切圖模式、擷取規則、目前內文與結尾、主題設定。請確認這些文字可隨網站公開。當次自動開頭、圖片與帳號金鑰不會儲存。'))return;
+ download(new Blob([projectHTML(p)],{type:'text/html;charset=utf-8'}),'index.html');$('projectStatus').textContent=' · 已產生專案下載'
+ }catch(e){alert('無法另存專案：'+e.message)}
+};
+function extractName(name,p){
+ const chars=Array.from(name),k1=Array.from(p.keyStart),k2=Array.from(p.keyEnd);
+ function find(k,from){for(let i=from;i<=chars.length-k.length;i++)if(k.every((c,j)=>chars[i+j]===c))return i;return -1}
+ const a=k1.length?find(k1,0):0,b=k2.length?find(k2,a+(k1.length||0)):chars.length;
+ if(a<0||b<0)return {value:name,warn:'找不到關鍵字，使用完整檔名。'};
+ const clamp=x=>Math.max(0,Math.min(chars.length,x));
+ const l=clamp(a+(p.sideStart==='after'?k1.length:0)+p.offsetStart),r=clamp(b+(p.sideEnd==='after'?k2.length:0)+p.offsetEnd);
+ if(l>=r)return {value:name,warn:'擷取範圍為空或反向，使用完整檔名。'};
+ return {value:chars.slice(l,r).join(''),warn:''}
+}
+function dms(v,positive,negative){
+ const total=Math.round(Math.abs(v)*360000)/100,deg=Math.floor(total/3600),min=Math.floor(total%3600/60),sec=(total-deg*3600-min*60).toFixed(2);
+ return deg+'°'+min+'′'+sec+'″'+(v<0?negative:positive)
+}
+function renderPrefix(){
+ const p=currentProject();$('metaFields').hidden=!p.autoPrefix;$('extractStatus').textContent='';
+ const m=metadata,lines=[],missing=[];
+ if(m&&p.autoPrefix){
+ if(p.useFilename){const r=extractName(m.filename,p);lines.push(r.value);$('extractStatus').textContent=r.warn||'擷取結果：'+r.value}
+ if(p.useTitle){if(m.title)lines.push(m.title);else missing.push('內嵌標題')}
+ const gps=Number.isFinite(m.lat)&&Number.isFinite(m.lon);
+ if(p.useDecimal){if(gps)lines.push(m.lat.toFixed(6)+', '+m.lon.toFixed(6));else missing.push('十進位座標')}
+ if(p.useDms){if(gps)lines.push(dms(m.lat,'N','S')+' '+dms(m.lon,'E','W'));else missing.push('度分秒座標')}
+ if(p.useNote){if(m.note)lines.push(m.note);else missing.push('備註／描述')}
+ }
+ $('prefix').value=lines.filter(Boolean).join('\n');
+ $('metaStatus').textContent=m?(missing.length?'未找到：'+missing.join('、')+'。':'已讀取原圖資料。')+(m.problem?' '+m.problem:''):'尚未選擇圖片。GPS 及備註預設關閉，避免意外公開。';
+ count()
+}
+function makeCaption(){
+ const text=[$('autoPrefix').checked?$('prefix').value:'',$('caption').value,$('ending').value].map(s=>s.trim()).filter(Boolean).join('\n\n');
+ const hashtags=Array.from(text.matchAll(/#([\p{L}\p{M}\p{N}_]+)/gu),m=>m[1]);
+ const mode=$('topicMode').value,topic=mode==='auto'?(hashtags[0]||''):mode==='manual'?$('topicText').value.trim().replace(/^#/,''):'';
+ const errors=[],length=Array.from(text).length;
+ if(length>500)errors.push('合併文案超過 Threads 500 字限制。');
+ if(hashtags.length>5)errors.push('IG 請保留最多 5 個 #標籤。');
+ if(mode==='manual'&&(!topic||/[#\r\n]/.test(topic)))errors.push('請輸入一個有效的 Threads 主題。');
+ return {text,hashtags,topic,errors,length}
+}
+function count(){
+ const c=makeCaption();$('count').textContent=c.length+' / 500';$('count').style.color=c.errors.length?'#b32e21':'';
+ $('previewText').textContent=c.text||'（空白文案）';$('topicPreview').textContent='Threads 主題：'+(c.topic||'無')+'　·　IG 標籤 '+c.hashtags.length+'/5';
+ $('manualTopic').hidden=$('topicMode').value!=='manual';$('captionStatus').textContent=c.errors.join(' ');return c.length
+}
+for(const k of [...boolKeys,'keyStart','keyEnd','sideStart','sideEnd','offsetStart','offsetEnd'])$(k).oninput=renderPrefix;
+for(const k of ['prefix','caption','ending','topicMode','topicText'])$(k).oninput=count;
+$('refreshPrefix').onclick=renderPrefix;
+// Read EXIF from JPEG, PNG eXIf, WebP EXIF or TIFF, plus uncompressed image comments.
+async function readMetadata(file){
+ if(file.size>80*1024*1024)return {problem:'檔案超過 80 MB，略過中繼資料讀取。'};
+ const buf=await file.arrayBuffer(),v=new DataView(buf),bytes=new Uint8Array(buf),out={};
+ const ascii=(a,b)=>String.fromCharCode(...bytes.subarray(a,b)),decode=(a,b,encoding='utf-8')=>new TextDecoder(encoding).decode(bytes.subarray(a,b)).replace(/\0+$/,'').trim();
+ const set=(k,val)=>{if(val&&!out[k])out[k]=val};
+ function exif(start,end){
+ try{
+ if(ascii(start,Math.min(start+6,end))==='Exif\0\0')start+=6;
+ const order=ascii(start,start+2),le=order==='II';if(!le&&order!=='MM')return;
+ function safe(p,n){if(!Number.isSafeInteger(p)||p<start||n<0||p+n>end)throw Error('EXIF 範圍錯誤')}
+ const u16=p=>{safe(p,2);return v.getUint16(p,le)},u32=p=>{safe(p,4);return v.getUint32(p,le)};
+ if(u16(start+2)!==42)return;
+ const sizes={1:1,2:1,3:2,4:4,5:8,7:1,9:4,10:8};
+ function ifd(off){
+ const p=start+off,total=u16(p);if(total>2048)throw Error('EXIF 項目過多');
+ const result={};for(let i=0;i<total;i++){
+ const q=p+2+i*12,tag=u16(q),type=u16(q+2),count=u32(q+4),size=sizes[type]*count;
+ if(!size||size>1024*1024)continue;
+ const at=size<=4?q+8:start+u32(q+8);safe(at,size);
+ result[tag]={type,count,at,size};
+ }return result
+ }
+ function str(entry,enc='utf-8'){return entry?decode(entry.at,entry.at+entry.size,enc):''}
+ function comment(e){
+ if(!e)return '';const pre=ascii(e.at,e.at+Math.min(8,e.size));
+ if(pre.startsWith('ASCII'))return decode(e.at+8,e.at+e.size);
+ if(pre.startsWith('UNICODE')){const a=e.at+8;if(e.size<10)return '';const bom=v.getUint16(a);return decode(a,e.at+e.size,bom===0xfeff?'utf-16be':bom===0xfffe?'utf-16le':le?'utf-16le':'utf-16be')}
+ if(pre.startsWith('JIS'))return decode(e.at+8,e.at+e.size,'shift_jis');
+ return str(e)
+ }
+ function pointed(e){return e&&e.type===4&&e.count===1?ifd(u32(e.at)):{}}
+ const root=ifd(u32(start+4)),extra=pointed(root[0x8769]),gps=pointed(root[0x8825]);
+ set('title',str(root[0x9c9b],'utf-16le'));set('note',comment(extra[0x9286]));set('note',str(root[0x9c9c],'utf-16le'));set('note',str(root[0x010e]));set('note',str(root[0x9c92],'utf-16le'));
+ function coord(e,ref,limits,positive,negative){
+ if(!e||e.type!==5||e.count!==3||![positive,negative].includes(ref))return NaN;
+ const parts=Array.from({length:3},(_,i)=>u32(e.at+i*8)/u32(e.at+i*8+4));
+ if(parts.some(x=>!Number.isFinite(x)||x<0)||parts[1]>=60||parts[2]>=60)return NaN;
+ const val=parts[0]+parts[1]/60+parts[2]/3600;
+ return val<=limits?(ref===negative?-val:val):NaN
+ }
+ const lat=coord(gps[2],str(gps[1]),90,'N','S'),lon=coord(gps[4],str(gps[3]),180,'E','W');
+ if(Number.isFinite(lat)&&Number.isFinite(lon)){out.lat=lat;out.lon=lon}
+ }catch{out.problem='部分 EXIF 資料格式異常，已略過。'}
+ }
+ function pngText(start,end,type){
+ const sep=bytes.indexOf(0,start);if(sep<0||sep>=end)return;
+ const key=decode(start,sep).toLowerCase();let pos=sep+1;
+ if(type==='iTXt'){if(pos+2>end||bytes[pos]!==0)return;pos+=2;for(let i=0;i<2;i++){const z=bytes.indexOf(0,pos);if(z<0||z>=end)return;pos=z+1}}
+ const val=decode(pos,end,type==='tEXt'?'iso-8859-1':'utf-8');
+ if(key==='title')set('title',val);if(['description','comment','notes','remark'].includes(key))set('note',val)
+ }
+ try{
+ if(bytes.length>=2&&v.getUint16(0)===0xffd8){
+ for(let p=2;p+4<=bytes.length;){if(bytes[p++]!==255)break;while(bytes[p]===255)p++;const marker=bytes[p++];if(marker===0xda||marker===0xd9)break;
+ if(p+2>bytes.length)break;const len=v.getUint16(p),a=p+2,b=p+len;if(len<2||b>bytes.length)break;
+ if(marker===0xe1&&ascii(a,Math.min(a+6,b))==='Exif\0\0')exif(a,b);
+ if(marker===0xfe)set('note',decode(a,b));p=b}
+ }else if(bytes.length>=8&&v.getUint32(0)===0x89504e47&&v.getUint32(4)===0x0d0a1a0a){
+ for(let p=8;p+12<=bytes.length;){const size=v.getUint32(p),type=ascii(p+4,p+8),a=p+8,b=a+size;if(b+4>bytes.length)break;
+ if(type==='eXIf')exif(a,b);if(type==='tEXt'||type==='iTXt')pngText(a,b,type);if(type==='IEND')break;p=b+4}
+ }else if(bytes.length>=12&&ascii(0,4)==='RIFF'&&ascii(8,12)==='WEBP'){
+ for(let p=12;p+8<=bytes.length;){const type=ascii(p,p+4),size=v.getUint32(p+4,true),a=p+8,b=a+size;if(b>bytes.length)break;
+ if(type==='EXIF')exif(a,b);p=b+(size%2)}
+ }else if(bytes.length>=8&&['II','MM'].includes(ascii(0,2)))exif(0,bytes.length);
+ else out.problem='此格式的中繼資料目前不支援，仍可使用檔名。';
+ }catch{out.problem='中繼資料讀取不完整，仍可使用檔名。'}
+ return out
+}
+
+const JPEG_LIMIT=8000000;
+function formatBytes(b){return b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(2)+' MB'}
+function cropGeometry(w,h,parts,i){
+ const s=Math.min(w,h),col=i%parts,row=Math.floor(i/parts),left=Math.floor((w-s)/2),top=Math.floor((h-s)/2);
+ const x0=Math.floor(col*s/parts),x1=Math.floor((col+1)*s/parts),y0=Math.floor(row*s/parts),y1=Math.floor((row+1)*s/parts);
+ return {x:left+x0,y:top+y0,w:x1-x0,h:y1-y0,side:Math.ceil(s/parts)}
+}
+function outputSide(){return $('nativeResolution').checked?Math.ceil(Math.min(img.naturalWidth,img.naturalHeight)/n):1080}
+function draw(c,i,parts,native=false,preserveAlpha=false){
+ const r=cropGeometry(img.naturalWidth,img.naturalHeight,parts,i),ctx=c.getContext('2d',{colorSpace:'srgb'});
+ if(!ctx)throw Error('無法建立影像畫布');
+ if(preserveAlpha){ctx.clearRect(0,0,c.width,c.height)}else{ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height)}ctx.imageSmoothingQuality='high';
+ if(!native){ctx.drawImage(img,r.x,r.y,r.w,r.h,0,0,c.width,c.height);return}
+ // Integer-pixel crop and exact square padding. Never resample the source pixels.
+ ctx.imageSmoothingEnabled=false;ctx.drawImage(img,r.x,r.y,r.w,r.h,0,0,r.w,r.h);
+ const px=r.side-r.w,py=r.side-r.h;
+ if(px)ctx.drawImage(img,r.x+r.w-1,r.y,1,r.h,r.w,0,px,r.h);
+ if(py)ctx.drawImage(img,r.x,r.y+r.h-1,r.w,1,0,r.h,r.w,py);
+ if(px&&py)ctx.drawImage(img,r.x+r.w-1,r.y+r.h-1,1,1,r.w,r.h,px,py)
+}
+function encodedBytes(base64){return Math.floor(base64.length*3/4)-(base64.endsWith('==')?2:base64.endsWith('=')?1:0)}
+async function pngSignature(file){
+ const bytes=new Uint8Array(await file.slice(0,8).arrayBuffer());
+ return bytes.length===8&&[137,80,78,71,13,10,26,10].every((b,i)=>bytes[i]===b)
+}
+function localPng(){return originalFile?.png===true}
+function localMime(){return localPng()?'image/png':'image/jpeg'}
+function tile(i,publishing=false){
+ const c=document.createElement('canvas'),side=outputSide();
+ try{
+ const png=!publishing&&localPng();c.width=c.height=side;draw(c,i,n,$('nativeResolution').checked,png);
+ if(png){
+ const data=c.toDataURL('image/png');
+ if(!data.startsWith('data:image/png;base64,'))throw Error('PNG 編碼失敗，可能超過裝置畫布上限，請改用 1080 像素模式。');
+ return data.slice(data.indexOf(',')+1)
+ }
+ for(const q of publishing?[.98,.95,.92,.89,.85,.80]:[.98]){
+ const data=c.toDataURL('image/jpeg',q);
+ if(!data.startsWith('data:image/jpeg;base64,'))throw Error('JPEG 編碼失敗，可能超過裝置畫布上限，請改用 1080 像素模式。');
+ const encoded=data.slice(data.indexOf(',')+1);
+ if(!publishing||encodedBytes(encoded)<=JPEG_LIMIT){
+ if(publishing&&q<.98)log('第 '+(i+1)+' 張：JPEG 品質調整為 '+Math.round(q*100)+'%，保持 '+side+' × '+side+' 像素以符合檔案大小限制。');
+ return encoded
+ }}
+ throw Error('第 '+(i+1)+' 張 JPEG 超過社群 API 的 8 MB 限制，請改用 1080 像素模式。')
+ }finally{c.width=c.height=1}
+}
+function safeBasename(name){return (name||'image').replace(/\.[^.]+$/,'').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').replace(/[. ]+$/,'')||'image'}
+function filename(i){return safeBasename(originalFile?.name)+'_'+String(i+1).padStart(2,'0')+(localPng()?'.png':'.jpg')}
+function select(v){
+ n=v;$('agree').checked=false;$('total').textContent=n*n+' 張';$('downloadStatus').textContent='';$('download').hidden=canvas.hidden=!img;$('pick').classList.toggle('ready',!!img);$('pick').classList.toggle('alpha',!!img&&localPng());$('originalInfo').hidden=!img;
+ for(const [id,a] of [['two',2],['three',3]]){$(id).classList.toggle('on',n===a);$(id).setAttribute('aria-pressed',n===a)}
+ const grid=$('grid');grid.replaceChildren();canvas.width=900;$('info').textContent='取中央最大正方形，從左至右、由上往下排列。';
+ if(!img){for(const k of ['originalName','originalDimensions','originalSize'])$(k).textContent='';return}
+ $('originalName').textContent=originalFile?.name||'圖片';$('originalDimensions').textContent=img.naturalWidth+' × '+img.naturalHeight+' px';$('originalSize').textContent=formatBytes(originalFile?.size||0)+'（'+(originalFile?.size||0).toLocaleString('zh-TW')+' bytes）';
+ draw(canvas,0,1,false,localPng());grid.style.gridTemplateColumns=grid.style.gridTemplateRows='repeat('+n+',1fr)';
+ for(let i=1;i<=n*n;i++){const cell=document.createElement('span');cell.innerHTML='<em>'+String(i).padStart(2,'0')+'</em>';grid.append(cell)}
+ const side=outputSide(),pad=n*side-Math.min(img.naturalWidth,img.naturalHeight);
+ $('info').textContent=n*n+' 張，每張 '+side+' × '+side+' px · 本機 '+(localPng()?'PNG（保留透明度）':'JPG')+($('nativeResolution').checked?' · 保留原始像素'+(pad?'，不足處補齊邊緣像素':''):' · 固定解析度')+'。中央裁切。點圖或拖放可更換。'
+}
+$('two').onclick=()=>select(2);$('three').onclick=()=>select(3);$('nativeResolution').onchange=()=>select(n);
+$('pick').onclick=()=>$('photo').click();
+async function loadPhoto(f){
+ if(!f||busy)return;
+ const g=generation;lock(true);let u;
+ try{
+ if(f.type.includes('svg')||/\.svgz?$/i.test(f.name))throw Error('不支援 SVG');
+ u=URL.createObjectURL(f);const a=new Image();a.src=u;await a.decode();
+ if(g!==generation)return;if(Math.min(a.naturalWidth,a.naturalHeight)<3)throw Error('圖片太小');
+ const png=await pngSignature(f);const next={filename:f.name.replace(/\.[^.]+$/,'')};
+ try{Object.assign(next,await readMetadata(f))}catch{next.problem='無法讀取中繼資料，仍可使用檔名。'}
+ if(g!==generation)return;img=a;originalFile={name:f.name,size:f.size,png};metadata=next;renderPrefix();select(n)
+ }catch(e){if(g===generation)$('downloadStatus').textContent='無法讀取圖片：'+e.message+'。請選擇瀏覽器支援的 JPEG 或 PNG。'}
+ finally{if(u)URL.revokeObjectURL(u);if(g===generation)lock(false)}
+}
+$('photo').onchange=e=>{const f=e.target.files[0];e.target.value='';loadPhoto(f)};
+function hasFiles(e){return Array.from(e.dataTransfer?.types||[]).includes('Files')||Array.from(e.dataTransfer?.items||[]).some(i=>i.kind==='file')||!!e.dataTransfer?.files?.length}
+const pick=$('pick');
+pick.addEventListener('dragenter',e=>{if(hasFiles(e)){e.preventDefault();if(!busy)pick.classList.add('dragging')}});
+pick.addEventListener('dragover',e=>{if(hasFiles(e)){e.preventDefault();e.dataTransfer.dropEffect=busy?'none':'copy';if(!busy)pick.classList.add('dragging')}});
+pick.addEventListener('dragleave',e=>{if(!e.relatedTarget||!pick.contains(e.relatedTarget))pick.classList.remove('dragging')});
+pick.addEventListener('drop',e=>{e.preventDefault();pick.classList.remove('dragging');if(busy)return;const files=e.dataTransfer?.files;if(!files?.length)return;if(files.length!==1){$('downloadStatus').textContent='一次只能選擇一張原圖，請拖入單張圖片。';return}loadPhoto(files[0])});
+window.addEventListener('dragover',e=>{if(hasFiles(e))e.preventDefault()});
+window.addEventListener('drop',e=>{if(hasFiles(e)){e.preventDefault();pick.classList.remove('dragging')}});
+$('download').onclick=()=>{
+ if(!img||busy)return;lock(true);
+ try{
+ const files=[];for(let i=0;i<n*n;i++){const bytes=Uint8Array.from(atob(tile(i)),c=>c.charCodeAt(0));files.push({name:filename(i),bytes})}
+ for(const f of files)download(new Blob([f.bytes],{type:localMime()}),f.name);
+ $('downloadStatus').textContent='已送出 '+files.length+' 張 '+(localPng()?'PNG':'JPG')+' 下載請求 · 總大小 '+formatBytes(files.reduce((sum,f)=>sum+f.bytes.length,0))+'。若瀏覽器詢問是否允許多檔下載，請選擇允許。';
+ }catch(e){$('downloadStatus').textContent='下載失敗：'+e.message}finally{lock(false)}
+};
+function validate(){
+ const a=config();
+ if(!/^[a-z\d][a-z\d-]{0,38}$/i.test(a.owner)||!/^[-.\w]{1,100}$/.test(a.repo)||/^\.{1,2}$/.test(a.repo))throw Error('請確認 GitHub 帳號和倉庫名稱，無須完整網址。');
+ if(!/^\d+$/.test(a.igId)||!/^\d+$/.test(a.threadsId))throw Error('兩個平台的 ID 均須為數字。');
+ const tokens=[a.githubToken,a.igToken,a.threadsToken];if(new Set(tokens).size!==3||tokens.some(t=>!/^\S+$/.test(t)))throw Error('請填入三組各自獨立的 Token。');
+ return a
+}
+async function request(url,token,method='GET',body=null,raw=false){
+ const abort=new AbortController(),signal=controller.signal,stop=()=>abort.abort(),timer=setTimeout(stop,45000);
+ signal.addEventListener('abort',stop);
+ try{
+ const headers={};if(token)headers.Authorization='Bearer '+token;
+ if(body&&!(body instanceof URLSearchParams)){headers['Content-Type']='application/json';body=JSON.stringify(body)}
+ const r=await fetch(url,{method,body,headers,credentials:'omit',cache:'no-store',redirect:'error',signal:abort.signal});
+ if(raw&&r.ok){const b=await r.blob();if(!b.size||!b.type.startsWith('image/jpeg'))throw Error('尚未取得 JPEG');return true}
+ const s=await r.text();let data;try{data=JSON.parse(s)}catch{throw Error('HTTP '+r.status+' 非 JSON 回應 '+s.slice(0,400))}
+ if(!r.ok||data?.error)throw Error('HTTP '+r.status+' '+JSON.stringify(data));return data
+ }catch(e){if(e.name==='AbortError')throw Error('連線逾時或中止，寫入結果可能未知');if(e instanceof TypeError)throw Error('無法讀取回應，請檢查網路、跨來源限制（CORS）與網址。寫入結果可能未知。');throw e}
+ finally{clearTimeout(timer);signal.removeEventListener('abort',stop)}
+}
+function repo(a){return C.GH+'/repos/'+a.owner+'/'+a.repo}
+const ig=C.IG_BASE+'/'+C.IG_VERSION,th=C.THREADS_BASE+'/'+C.THREADS_VERSION;
+function igHost(a){return a.igMode==='legacy'?ig:C.UNIFIED_BASE+'/'+C.UNIFIED_VERSION}
+function validId(id){return typeof id==='string'&&/^\d+$/.test(id)}
+async function getInstagramAccounts(a){
+ if(a.igMode==='legacy'){
+ const u=await request(ig+'/me?fields=user_id,username',a.igToken);
+ if(!validId(u.user_id))throw Error('無法取得 Instagram 專業帳號 user_id。');
+ return [{id:u.user_id,username:u.username}]
+ }
+ const list=await request(igHost(a)+'/me/assigned_instagram_accounts?fields=id,username&limit=100',a.igToken);
+ const accounts=Array.isArray(list.data)?list.data.filter(x=>validId(x.id)):[];
+ if(!accounts.length)throw Error('此 Unified Login Token 沒有授權 Instagram 帳號。');
+ if(list.paging?.next)log('還有其他帳號頁面；此處顯示第一頁，可手動填入其他帳號 ID。');
+ return accounts
+}
+async function getThreadsAccount(a){
+ const u=await request(th+'/me?fields=id,username',a.threadsToken);
+ if(!validId(u.id))throw Error('無法取得 Threads 帳號 ID。');return u
+}
+$('findIds').onclick=async()=>{
+ if(busy)return;const a=config(),g=generation,results=[];lock(true);
+ try{
+ if(a.igToken)try{
+ const accounts=await getInstagramAccounts(a);if(g!==generation)return;
+ let u=accounts.length===1?accounts[0]:accounts.find(x=>x.id===a.igId);
+ if(!u){const choice=prompt('選擇 Instagram 帳號，輸入序號：\n'+accounts.map((x,i)=>(i+1)+'. @'+(x.username||x.id)).join('\n'));if(choice!==null&&/^\d+$/.test(choice))u=accounts[Number(choice)-1]}
+ if(u){$('igId').value=u.id;results.push('Instagram @'+(u.username||u.id)+' 已填入 ID')}else results.push('Instagram 未選擇帳號');
+ }catch(e){results.push('Instagram 查詢失敗：'+mask(e.message))}
+ if(a.threadsToken)try{const u=await getThreadsAccount(a);if(g!==generation)return;$('threadsId').value=u.id;results.push('Threads @'+(u.username||u.id)+' 已填入 ID')}catch(e){results.push('Threads 查詢失敗：'+mask(e.message))}
+ changed();$('feedback').textContent=results.join(' ｜ ')||'請先填入 Instagram 或 Threads Token。';
+ }finally{if(g===generation)lock(false)}
+};
+async function preflight(a){
+ log('檢查 GitHub 公開倉庫');const r=await request(repo(a),a.githubToken);
+ if(r.private!==false||r.archived||!r.default_branch||r.permissions?.push===false)throw Error('需要可寫入的公開倉庫。');
+ for(const [name,base,id,t] of [['Instagram',igHost(a),a.igId,a.igToken],['Threads',th,a.threadsId,a.threadsToken]]){
+ log('檢查 '+name);const u=await request(base+'/'+id+'?fields=id,username',t);if(!u.id)throw Error(name+' 帳號無法驗證');log(name+' @'+(u.username||id))}
+ return r.default_branch
+}
+$('check').onclick=async()=>{lock(true);try{await preflight(validate());$('feedback').textContent='讀取成功。實際寫入與發布權限仍需發文時確認。'}catch(e){log(e.message);$('feedback').textContent='檢查失敗，請查看進度日誌。'}finally{lock(false)}};
+async function github(a,j,i,remove=false,encoded){
+ const file=j.prefix+'/'+(i+1)+'.jpg',path=repo(a)+'/contents/'+file;
+ try{
+ const data={message:(remove?'Remove ':'Add ')+file,branch:j.branch};
+ if(remove)data.sha=j.files[i].sha;else data.content=encoded??tile(i,true);
+ const result=await request(path,a.githubToken,remove?'DELETE':'PUT',data);
+ if(remove){j.files[i].deleted=true;return}
+ const sha=result?.content?.sha;if(!sha)throw Error('缺少 SHA');
+ j.files.push({sha,url:[C.RAW,a.owner,a.repo,...j.branch.split('/').map(encodeURIComponent),file].join('/')})
+ }catch(e){throw Error(file+' '+e.message)}
+}
+async function available(url){for(let k=1;k<=5;k++){try{return await request(url,null,'GET',null,true)}catch(e){log('直連檢查 '+k+' '+e.message);if(k===5)throw e;await wait(3000)}}}
+function getId(r){if(typeof r?.id!=='string'||!/^\d+$/.test(r.id))throw Error('未收到明確 ID，請先檢查平台。'+JSON.stringify(r));return r.id}
+async function carousel(p,images){
+ const post=async(path,data)=>getId(await request(p.base+'/'+p.user+'/'+path,p.token,'POST',new URLSearchParams(data)));
+ async function ready(id,title){
+ for(let k=0;k<20;k++){
+ const r=await request(p.base+'/'+id+'?fields='+p.fields,p.token),s=r[p.status];
+ log(p.name+' '+title+' '+s);
+ if(s==='FINISHED')return;
+ if(!['IN_PROGRESS','PENDING','PROCESSING'].includes(s))throw Error(JSON.stringify(r));
+ if(k<19)await wait(k<3?3000:15000)
+ }throw Error(title+' 處理逾時')
+ }
+ try{
+ const ids=[];
+ for(const [i,url] of images.entries()){log(p.name+' 建立子容器 '+(i+1)+'/'+images.length);ids.push(await post(p.create,p.child(url)))}
+ for(const [i,id] of ids.entries())await ready(id,'子容器 '+(i+1));
+ const parent=await post(p.create,p.parent(ids.join(',')));log(p.name+' 父容器 '+parent);
+ await ready(parent,'父容器');log(p.name+' 送出發布請求');
+ const id=await post(p.publish,{creation_id:parent});log(p.name+' 發布成功，貼文 ID '+id);bar.value++;return id
+ }catch(e){log(p.name+' 未確認發布成功：'+e.message);throw e}
+}
+async function instagram(a,urls,text){return carousel({name:'Instagram',base:igHost(a),user:a.igId,token:a.igToken,create:'media',publish:'media_publish',fields:'status_code,status',status:'status_code',child:image_url=>({image_url,is_carousel_item:'true'}),parent:children=>({media_type:'CAROUSEL',children,...(text?{caption:text}:{})})},urls)}
+async function threads(a,urls,text,topic){return carousel({name:'Threads',base:th,user:a.threadsId,token:a.threadsToken,create:'threads',publish:'threads_publish',fields:'status,error_message',status:'status',child:image_url=>({media_type:'IMAGE',image_url,is_carousel_item:'true'}),parent:children=>({media_type:'CAROUSEL',children,...(text?{text}:{}),...(topic?{topic_tag:topic}:{})})},urls)}
+function phase(s){$('phase').textContent=s;log(s)}
+async function cleanup(j,token){
+ if(!j.ids?.[0]||!j.ids[1])throw Error('未取得雙平台貼文 ID');
+ phase('清理中');$('retry').hidden=true;
+ for(const [i,f] of j.files.entries()){if(f.deleted)continue;
+ try{await github({...j.target,githubToken:token},j,i,true);bar.value++;log('已刪除 '+(i+1)+'/'+j.files.length)}catch(e){log('清理失敗 '+e.message)}}
+ const remaining=j.files.filter(f=>!f.deleted).length;$('retry').hidden=!remaining;phase(remaining?'已發布，待清理 '+remaining+' 張':'雙平台發布與清理完成')
+}
+$('retry').onclick=async()=>{lock(true);try{await cleanup(job,config().githubToken)}catch(e){log(e.message)}finally{lock(false)}};
+$('go').onclick=async()=>{
+ if(busy)return;if(job){$('log').scrollIntoView({block:'center'});alert('本批已鎖定，請先核對貼文與日誌。開始新批次請清除本頁資料。');return}
+ let a;try{a=validate()}catch(e){$('settings').open=true;$('settings').scrollIntoView();$('feedback').textContent=e.message;return}
+ if(!img)return $('photo').click();
+ const post=makeCaption();if(post.errors.length){count();$('captionStatus').scrollIntoView({block:'center'});return}
+ if(!$('agree').checked){$('agree').focus();alert('請先確認圖片可公開。');return}
+ const m=n*n,caption=post.text,g=generation;
+ if(!confirm('將 '+m+' 張切圖上傳到 '+a.owner+'/'+a.repo+' 並發布至 Instagram 和 Threads。確定發布？'))return;
+ lock(true);bar.max=2*m+2;bar.value=0;$('log').scrollIntoView({block:'center'});
+ try{
+ phase('檢查連線');const branch=await preflight(a);
+ if(g!==generation)return;phase('準備高畫質切圖');const encoded=[];for(let i=0;i<m;i++){if(g!==generation)return;encoded.push(tile(i,true));log('切圖 '+(i+1)+'/'+m+' · '+formatBytes(encodedBytes(encoded[i])));await wait(0)}if(g!==generation)return;
+ const j=job={branch,prefix:'tiles/'+Date.now()+'-'+crypto.getRandomValues(new Uint32Array(1))[0],files:[],target:{owner:a.owner,repo:a.repo}};
+ log('公開路徑 '+a.owner+'/'+a.repo+' 分支 '+branch+' / '+j.prefix);
+ phase('切圖與上傳');for(let i=0;i<m;i++){if(g!==generation)return;log('GitHub '+(i+1)+'/'+m);await github(a,j,i,false,encoded[i]);encoded[i]=null;bar.value++}
+ phase('等待直連生效');await wait(4000);const urls=j.files.map(f=>f.url);for(const u of urls)await available(u);
+ phase('雙平台處理中');const results=await Promise.allSettled([instagram(a,urls,caption),threads(a,urls,caption,post.topic)]);
+ j.ids=results.map(r=>r.value);if(!j.ids.every(Boolean))throw Error('未取得兩個貼文 ID。請到兩平台核對，勿重複發布。');
+ await wait(2000);await cleanup(j,a.githubToken)
+ }catch(e){phase('流程中止');log(e.message);if(job)log('未自動刪圖，請核對公開目錄 '+job.prefix+'。確認平台處理結束後再手動清理。')}
+ finally{lock(false)}
+};
+applyProject(initialProject);renderPrefix();
+})();
+</script></html>
